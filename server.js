@@ -150,6 +150,36 @@ app.get('/api/auth/me', authenticateJWT, async (req, res) => {
   }
 });
 
+// 4. PUT /api/auth/profile - Update current logged-in user profile
+app.put('/api/auth/profile', authenticateJWT, async (req, res) => {
+  try {
+    const { name, role } = req.body;
+    if (!name || !role) {
+      return res.status(400).json({ error: 'Name and role are required' });
+    }
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    user.name = name.trim();
+    user.role = role.trim();
+    await user.save();
+    
+    res.json({
+      message: 'Profile updated successfully',
+      user: {
+        id: user._id,
+        username: user.username,
+        name: user.name,
+        role: user.role
+      }
+    });
+  } catch (error) {
+    console.error('Profile update error:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 
 // Secured RESTful Task Routes (Scoped by User Ownership)
 

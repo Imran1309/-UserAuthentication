@@ -231,26 +231,53 @@ function loadProfile() {
   settingsUserrole.value = userProfile.role;
 }
 
-function saveProfile(e) {
+async function saveProfile(e) {
   e.preventDefault();
-  userProfile.name = settingsUsername.value.trim();
-  userProfile.role = settingsUserrole.value.trim();
-  
-  localStorage.setItem('taskflow-profile', JSON.stringify(userProfile));
-  
-  // Update UI indicators
-  sidebarUserName.textContent = userProfile.name;
-  sidebarUserRole.textContent = userProfile.role;
-  const initials = userProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-  sidebarUserAvatar.textContent = initials;
-  
-  // Welcome text header update
-  const welcomeHeader = document.querySelector('.header-left h1 .highlight-text');
-  if (welcomeHeader) {
-    welcomeHeader.textContent = userProfile.name.split(' ')[0];
+  const name = settingsUsername.value.trim();
+  const role = settingsUserrole.value.trim();
+
+  if (!name || !role) {
+    showToast('Name and designation are required', 'error');
+    return;
   }
 
-  showToast('User profile updated successfully', 'success');
+  try {
+    const response = await apiFetch(`${AUTH_URL}/profile`, {
+      method: 'PUT',
+      body: JSON.stringify({ name, role })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to update profile');
+    }
+
+    const data = await response.json();
+    userProfile = {
+      name: data.user.name,
+      role: data.user.role
+    };
+    
+    localStorage.setItem('taskflow-profile', JSON.stringify(userProfile));
+    
+    // Update UI indicators
+    sidebarUserName.textContent = userProfile.name;
+    sidebarUserRole.textContent = userProfile.role;
+    const initials = userProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    sidebarUserAvatar.textContent = initials;
+    
+    // Welcome text header update
+    const welcomeHeader = document.querySelector('.header-left h1 .highlight-text');
+    if (welcomeHeader) {
+      welcomeHeader.textContent = userProfile.name.split(' ')[0];
+    }
+
+    showToast('User profile updated successfully', 'success');
+  } catch (error) {
+    if (error.message === 'Unauthorized') return;
+    console.error(error);
+    showToast(error.message || 'Error updating profile', 'error');
+  }
 }
 
 // Theme Management
