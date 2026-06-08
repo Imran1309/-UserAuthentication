@@ -103,10 +103,8 @@ const quickAddBtn = document.getElementById('quick-add-btn');
 const addColumnTaskBtns = document.querySelectorAll('.add-column-task-btn');
 const toastContainer = document.getElementById('toast-container');
 
-// Base Backend URL configuration
-const BACKEND_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-  ? ''
-  : 'https://user-authentication-backend.onrender.com';
+// Base Backend URL configuration (Relative paths work on both localhost and Vercel)
+const BACKEND_URL = '';
 
 const API_URL = `${BACKEND_URL}/api/tasks`;
 const AUTH_URL = `${BACKEND_URL}/api/auth`;
